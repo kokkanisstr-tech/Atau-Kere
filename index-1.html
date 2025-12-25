@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дала Жаны | Atau Кері × Түрксіб</title>
+    <meta name="description" content="Оралхан Бөкей мен Ілияс Жансүгіровтің шығармалары арқылы қазақ әдебиетінің рухани әлемі">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Space+Mono:wght@400;700&family=Unbounded:wght@200;400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            /* Organic - Bökei Colors */
+            --honey: #D4A03C;
+            --honey-light: #E8C97A;
+            --amber: #C47B2C;
+            --dark-wood: #2A1810;
+            --earth: #4A3728;
+            --forest: #1A2E1A;
+            --cream: #F5EBD8;
+            --bee-gold: #FFD700;
+            
+            /* Industrial - Zhansugirov Colors */
+            --steel: #4A5568;
+            --iron: #2D3748;
+            --cold-grey: #A0AEC0;
+            --steam: #CBD5E0;
+            --rust: #8B4513;
+            --rail: #1A202C;
+            --spark: #FF6B35;
+            --coal: #0D0D0D;
+            
+            /* Typography */
+            --font-display: 'Unbounded', sans-serif;
+            --font-serif: 'Cormorant Garamond', serif;
+            --font-mono: 'Space Mono', monospace;
+            
+            /* Transitions */
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: auto;
+        }
+        
+        body {
+            font-family: var(--font-serif);
+            background: var(--dark-wood);
+            color: var(--cream);
+            overflow-x: hidden;
+            cursor: none;
+        }
+        
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--honey);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s var(--ease-smooth), height 0.3s var(--ease-smooth), border-color 0.3s;
+            mix-blend-mode: difference;
+        }
+        
+        .cursor-dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: var(--honey);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            transform: translate(-50%, -50%);
+            transition: background 0.3s;
+        }
+        
+        .cursor.industrial {
+            border-color: var(--spark);
+            border-radius: 0;
+        }
+        
+        .cursor-dot.industrial {
+            background: var(--spark);
+            border-radius: 0;
+        }
+        
+        .cursor.hover {
+            width: 60px;
+            height: 60px;
+            background: rgba(212, 160, 60, 0.1);
+        }
+        
+        /* Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        /* Smooth Scroll Container */
+        .smooth-scroll {
+            position: relative;
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            mix-blend-mode: difference;
+        }
+        
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: var(--cream);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+        
+        .nav-links a {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--cream);
+            text-decoration: none;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--honey);
+            transition: width 0.4s var(--ease-smooth);
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--dark-wood) 0%, var(--forest) 50%, var(--iron) 100%);
+        }
+        
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+        }
+        
+        .hero-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--honey-light);
+            margin-bottom: 2rem;
+            opacity: 0;
+        }
+        
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 12vw, 12rem);
+            font-weight: 900;
+            line-height: 0.9;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--honey) 0%, var(--cream) 50%, var(--steel) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-title .word {
+            display: inline-block;
+            overflow: hidden;
+        }
+        
+        .hero-title .char {
+            display: inline-block;
+            transform: translateY(100%);
+        }
+        
+        .hero-description {
+            font-family: var(--font-serif);
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 300;
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            line-height: 1.8;
+            color: var(--cream);
+            opacity: 0;
+        }
+        
+        .hero-divider {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            opacity: 0;
+        }
+        
+        .divider-line {
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--honey), transparent);
+        }
+        
+        .divider-line:last-child {
+            background: linear-gradient(90deg, transparent, var(--steel));
+        }
+        
+        .divider-symbol {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--honey);
+        }
+        
+        /* Floating Elements */
+        .floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .bee {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            opacity: 0.6;
+        }
+        
+        .bee::before {
+            content: '🐝';
+            font-size: 1.5rem;
+        }
+        
+        .gear {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--steel);
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+        
+        .gear::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: var(--steel);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Section Styles */
+        section {
+            min-height: 100vh;
+            position: relative;
+            padding: 8rem 4rem;
+        }
+        
+        .section-number {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            color: var(--honey);
+            opacity: 0.5;
+            margin-bottom: 1rem;
+        }
+        
+        /* Atau Kere Section */
+        .atau-kere {
+            background: linear-gradient(180deg, var(--dark-wood) 0%, var(--earth) 50%, var(--forest) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .atau-kere::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(212, 160, 60, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(196, 123, 44, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+        }
+        
+        .atau-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6rem;
+            align-items: center;
+        }
+        
+        .atau-visual {
+            position: relative;
+            height: 600px;
+        }
+        
+        .honeycomb {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            transform: rotate(-5deg);
+        }
+        
+        .hex {
+            width: 80px;
+            height: 92px;
+            background: linear-gradient(135deg, var(--honey) 0%, var(--amber) 100%);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            opacity: 0;
+            transform: scale(0);
+        }
+        
+        .hex:nth-child(odd) {
+            margin-top: 46px;
+        }
+        
+        .bee-path {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .animated-bee {
+            position: absolute;
+            font-size: 2rem;
+            filter: drop-shadow(0 0 10px var(--bee-gold));
+        }
+        
+        .atau-content {
+            padding: 2rem 0;
+        }
+        
+        .atau-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            color: var(--honey-light);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .atau-label::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--honey);
+        }
+        
+        .atau-title {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 2rem;
+            color: var(--cream);
+        }
+        
+        .atau-author {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--honey);
+            margin-bottom: 3rem;
+        }
+        
+        .atau-text {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            line-height: 2;
+            color: var(--cream);
+            opacity: 0.9;
+            max-width: 500px;
+        }
+        
+        .atau-text p {
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Quote Block */
+        .quote-block {
+            background: rgba(212, 160, 60, 0.1);
+            border-left: 3px solid var(--honey);
+            padding: 2rem;
+            margin: 3rem 0;
+            position: relative;
+        }
+        
+        .quote-block::before {
+            content: '"';
+            font-family: var(--font-display);
+            font-size: 8rem;
+            color: var(--honey);
+            opacity: 0.2;
+            position: absolute;
+            top: -2rem;
+            left: 1rem;
+            line-height: 1;
+        }
+        
+        .quote-text {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-style: italic;
+            line-height: 1.8;
+            color: var(--cream);
+        }
+        
+        /* Character Card */
+        .erik-card {
+            background: linear-gradient(135deg, rgba(42, 24, 16, 0.9) 0%, rgba(74, 55, 40, 0.9) 100%);
+            border: 1px solid var(--honey);
+            border-radius: 0;
+            padding: 3rem;
+            margin-top: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .erik-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--honey) 0%, transparent 70%);
+            opacity: 0.1;
+            transform: translate(50%, -50%);
+        }
+        
+        .erik-name {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--honey);
+            margin-bottom: 1rem;
+        }
+        
+        .erik-role {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            color: var(--honey-light);
+            margin-bottom: 1.5rem;
+        }
+        
+        .erik-description {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--cream);
+        }
+        
+        /* Transition Section */
+        .transition-section {
+            min-height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, var(--forest) 0%, var(--iron) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .transition-text {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            text-align: center;
+            color: var(--cream);
+            max-width: 900px;
+            padding: 4rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .transition-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--honey), var(--spark), var(--steel));
+        }
+        
+        /* Turksib Section */
+        .turksib {
+            background: linear-gradient(180deg, var(--iron) 0%, var(--rail) 50%, var(--coal) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .turksib::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(90deg, transparent 0%, transparent 49%, rgba(255, 107, 53, 0.03) 49%, rgba(255, 107, 53, 0.03) 51%, transparent 51%, transparent 100%),
+                repeating-linear-gradient(0deg, transparent 0%, transparent 49%, rgba(255, 107, 53, 0.02) 49%, rgba(255, 107, 53, 0.02) 51%, transparent 51%, transparent 100%);
+            background-size: 100px 100px;
+            pointer-events: none;
+        }
+        
+        .turksib-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .turksib-header {
+            text-align: center;
+            margin-bottom: 6rem;
+        }
+        
+        .turksib-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.5em;
+            color: var(--spark);
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+        
+        .turksib-title {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 15vw, 14rem);
+            font-weight: 900;
+            line-height: 0.85;
+            color: var(--cream);
+            position: relative;
+        }
+        
+        .turksib-title .letter {
+            display: inline-block;
+            transition: transform 0.3s var(--ease-smooth);
+        }
+        
+        .turksib-title:hover .letter {
+            animation: glitch 0.3s ease-in-out;
+        }
+        
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            25% { transform: translate(-2px, 2px); }
+            50% { transform: translate(2px, -2px); }
+            75% { transform: translate(-2px, -2px); }
+        }
+        
+        .turksib-author {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-style: italic;
+            color: var(--cold-grey);
+            margin-top: 2rem;
+        }
+        
+        /* Rail Track Visual */
+        .rail-track {
+            position: relative;
+            height: 150px;
+            margin: 4rem 0;
+            overflow: hidden;
+        }
+        
+        .track-line {
+            position: absolute;
+            bottom: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--steel);
+        }
+        
+        .track-line:nth-child(2) {
+            bottom: calc(50% - 40px);
+        }
+        
+        .sleepers {
+            position: absolute;
+            bottom: calc(50% - 50px);
+            left: 0;
+            width: 200%;
+            height: 100px;
+            display: flex;
+            gap: 60px;
+            animation: moveSleepers 4s linear infinite;
+        }
+        
+        .sleeper {
+            width: 20px;
+            height: 100px;
+            background: var(--rust);
+            flex-shrink: 0;
+        }
+        
+        @keyframes moveSleepers {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .train-icon {
+            position: absolute;
+            right: 10%;
+            bottom: calc(50% + 10px);
+            font-size: 4rem;
+            filter: drop-shadow(0 0 30px var(--spark));
+            animation: trainPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes trainPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Turksib Content Grid */
+        .turksib-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+        
+        .turksib-card {
+            background: rgba(45, 55, 72, 0.5);
+            border: 1px solid var(--steel);
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--ease-smooth);
+        }
+        
+        .turksib-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 0;
+            background: var(--spark);
+            transition: height 0.4s var(--ease-smooth);
+        }
+        
+        .turksib-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--spark);
+            box-shadow: 0 20px 60px rgba(255, 107, 53, 0.2);
+        }
+        
+        .turksib-card:hover::before {
+            height: 100%;
+        }
+        
+        .card-number {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--spark);
+            opacity: 0.3;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--cream);
+            margin-bottom: 1rem;
+        }
+        
+        .card-text {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--cold-grey);
+        }
+        
+        /* Poetry Section */
+        .poetry-section {
+            margin-top: 6rem;
+            padding: 4rem;
+            background: rgba(13, 13, 13, 0.8);
+            border: 1px solid var(--steel);
+            position: relative;
+        }
+        
+        .poetry-section::before,
+        .poetry-section::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--spark);
+        }
+        
+        .poetry-section::before {
+            top: -1px;
+            left: -1px;
+            border-right: none;
+            border-bottom: none;
+        }
+        
+        .poetry-section::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: none;
+            border-top: none;
+        }
+        
+        .poetry-title {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            color: var(--spark);
+            margin-bottom: 2rem;
+        }
+        
+        .poetry-lines {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            line-height: 2.2;
+            color: var(--cream);
+        }
+        
+        .poetry-lines .line {
+            display: block;
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        
+        .poetry-lines .highlight {
+            color: var(--spark);
+            font-weight: 600;
+        }
+        
+        /* Synthesis Section */
+        .synthesis {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, var(--coal) 0%, var(--dark-wood) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .synthesis::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 30% 50%, rgba(212, 160, 60, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 50%, rgba(255, 107, 53, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .synthesis-content {
+            max-width: 1000px;
+            padding: 4rem;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .synthesis-icon {
+            font-size: 4rem;
+            margin-bottom: 3rem;
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+        }
+        
+        .synthesis-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 700;
+            color: var(--cream);
+            margin-bottom: 3rem;
+            line-height: 1.2;
+        }
+        
+        .synthesis-text {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            line-height: 2;
+            color: var(--cream);
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+        
+        .synthesis-quote {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            font-style: italic;
+            color: var(--honey);
+            margin-top: 4rem;
+            padding: 2rem 0;
+            border-top: 1px solid rgba(212, 160, 60, 0.3);
+            border-bottom: 1px solid rgba(255, 107, 53, 0.3);
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--coal);
+            padding: 4rem;
+            border-top: 1px solid var(--steel);
+        }
+        
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .footer-left {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            color: var(--cold-grey);
+        }
+        
+        .footer-center {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .footer-link {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--cold-grey);
+            text-decoration: none;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+        
+        .footer-link:hover {
+            color: var(--honey);
+        }
+        
+        .footer-right {
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            color: var(--cream);
+        }
+        
+        /* Scroll Progress */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--honey), var(--spark));
+            z-index: 9999;
+            transition: width 0.1s;
+        }
+        
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--coal);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            transition: opacity 0.8s var(--ease-smooth), visibility 0.8s;
+        }
+        
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .loader-text {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            color: var(--cream);
+            margin-bottom: 2rem;
+        }
+        
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: var(--steel);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .loader-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--honey), var(--spark));
+            animation: loaderMove 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes loaderMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300%); }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            nav {
+                padding: 1.5rem 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            section {
+                padding: 4rem 2rem;
+            }
+            
+            .atau-container {
+                grid-template-columns: 1fr;
+                gap: 4rem;
+            }
+            
+            .atau-visual {
+                height: 400px;
+                order: -1;
+            }
+            
+            .turksib-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+            
+            .footer-center {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: clamp(2.5rem, 15vw, 5rem);
+            }
+            
+            .atau-title {
+                font-size: clamp(2.5rem, 12vw, 4rem);
+            }
+            
+            .turksib-title {
+                font-size: clamp(3rem, 20vw, 8rem);
+            }
+            
+            .cursor, .cursor-dot {
+                display: none;
+            }
+            
+            body {
+                cursor: auto;
+            }
+        }
+        
+        /* Parallax Layers */
+        .parallax-layer {
+            will-change: transform;
+        }
+        
+        /* Noise Overlay */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-text">ДАЛА ЖАНЫ</div>
+        <div class="loader-bar"></div>
+    </div>
+    
+    <!-- Noise Overlay -->
+    <div class="noise"></div>
+    
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+    
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" id="scroll-progress"></div>
+    
+    <!-- Three.js Background -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo">ДАЛА ЖАНЫ</a>
+        <div class="nav-links">
+            <a href="#atau">ATAU КЕРІ</a>
+            <a href="#turksib">ТҮРКСІБ</a>
+            <a href="#synthesis">СИНТЕЗ</a>
+        </div>
+    </nav>
+    
+    <div class="smooth-scroll" id="smooth-content">
+        <!-- Hero Section -->
+        <section class="hero" id="hero">
+            <div class="floating-elements">
+                <div class="bee" style="top: 20%; left: 15%;"></div>
+                <div class="bee" style="top: 40%; left: 80%;"></div>
+                <div class="bee" style="top: 70%; left: 25%;"></div>
+                <div class="gear" style="top: 30%; right: 20%;"></div>
+                <div class="gear" style="bottom: 20%; left: 30%;"></div>
+            </div>
+            
+            <div class="hero-content">
+                <p class="hero-subtitle">ҚАЗАҚ ӘДЕБИЕТІНІҢ РУХАНИ ӘЛЕМІ</p>
+                <h1 class="hero-title">
+                    <span class="word"><span class="char">Д</span><span class="char">А</span><span class="char">Л</span><span class="char">А</span></span>
+                    <span class="word"><span class="char">Ж</span><span class="char">А</span><span class="char">Н</span><span class="char">Ы</span></span>
+                </h1>
+                <p class="hero-description">
+                    Табиғат пен темірдің қақтығысы. Рухани тереңдік пен индустриалды қарқын. 
+                    Екі ұлы шығарма — бір қазақ жаны.
+                </p>
+                <div class="hero-divider">
+                    <span class="divider-line"></span>
+                    <span class="divider-symbol">◇</span>
+                    <span class="divider-line"></span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Atau Kere Section -->
+        <section class="atau-kere" id="atau">
+            <div class="atau-container">
+                <div class="atau-visual">
+                    <div class="honeycomb">
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                        <div class="hex"></div>
+                    </div>
+                    <div class="bee-path">
+                        <span class="animated-bee">🐝</span>
+                    </div>
+                </div>
+                
+                <div class="atau-content">
+                    <span class="section-number">01</span>
+                    <span class="atau-label">Философиялық повесть</span>
+                    <h2 class="atau-title">ATAU<br>КЕРІ</h2>
+                    <p class="atau-author">Оралхан Бөкей</p>
+                    
+                    <div class="atau-text">
+                        <p>
+                            Бұл шығарма — адамзаттың табиғатпен үйлесімін жоғалту тақырыбын 
+                            терең ашатын философиялық зерттеу. Ара ұстауды кәсіп еткен Ерік — 
+                            табиғаттың соңғы қорғаушысы.
+                        </p>
+                        <p>
+                            Аралар — тек бал өндірушілер емес. Олар табиғаттың ырғағын, 
+                            өмірдің мәнін, адамдардың рухани тозуын бейнелейді.
+                        </p>
+                    </div>
+                    
+                    <div class="quote-block">
+                        <p class="quote-text">
+                            "Адам табиғаттан алыстаған сайын, өз жанынан да алыстайды..."
+                        </p>
+                    </div>
+                    
+                    <div class="erik-card">
+                        <h3 class="erik-name">Ерік</h3>
+                        <p class="erik-role">БАС КЕЙІПКЕР • АРА ҰСТАУШЫ</p>
+                        <p class="erik-description">
+                            Ерік — қоғамнан оқшауланған, табиғатпен тіл табысқан жан. 
+                            Оның аралармен байланысы — жай ғана кәсіп емес, бұл 
+                            философиялық өмір сүру жолы. Ол арқылы Бөкей қазіргі 
+                            адамның рухани дағдарысын көрсетеді.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Transition Section -->
+        <section class="transition-section">
+            <p class="transition-text">
+                Табиғаттың балауыз хош иісінен — 
+                <br>
+                темірдің салқын жалынына...
+            </p>
+            <div class="transition-line"></div>
+        </section>
+        
+        <!-- Turksib Section -->
+        <section class="turksib" id="turksib">
+            <div class="turksib-container">
+                <div class="turksib-header">
+                    <span class="section-number">02</span>
+                    <p class="turksib-label">ЭПИКАЛЫҚ ПОЭМА</p>
+                    <h2 class="turksib-title">
+                        <span class="letter">Т</span><span class="letter">Ү</span><span class="letter">Р</span><span class="letter">К</span><span class="letter">С</span><span class="letter">І</span><span class="letter">Б</span>
+                    </h2>
+                    <p class="turksib-author">Ілияс Жансүгіров</p>
+                </div>
+                
+                <div class="rail-track">
+                    <div class="track-line"></div>
+                    <div class="track-line"></div>
+                    <div class="sleepers">
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                        <div class="sleeper"></div>
+                    </div>
+                    <div class="train-icon">🚂</div>
+                </div>
+                
+                <div class="turksib-grid">
+                    <div class="turksib-card">
+                        <span class="card-number">01</span>
+                        <h3 class="card-title">Индустриалды эпос</h3>
+                        <p class="card-text">
+                            1930 жылы жазылған бұл поэма — Түркістан-Сібір темір жолының 
+                            құрылысын жырлайтын монументалды шығарма. Ол кезеңнің рухын, 
+                            еңбек ерлігін бейнелейді.
+                        </p>
+                    </div>
+                    
+                    <div class="turksib-card">
+                        <span class="card-number">02</span>
+                        <h3 class="card-title">Ритм мен қарқын</h3>
+                        <p class="card-text">
+                            Жансүгіров темір жолдың ырғағын өлеңнің құрылымына 
+                            сіңірген. Әр жол — рельстердің соғысы, әр шумақ — 
+                            локомотивтің дем алысы.
+                        </p>
+                    </div>
+                    
+                    <div class="turksib-card">
+                        <span class="card-number">03</span>
+                        <h3 class="card-title">Дала мен Темір</h3>
+                        <p class="card-text">
+                            Кең далаға келген темір жол — прогресс пен дәстүрдің 
+                            кездесуі. Жансүгіров бұл қарама-қайшылықты поэзия 
+                            арқылы үйлестіреді.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="poetry-section">
+                    <p class="poetry-title">ПОЭМАДАН ҮЗІНДІ</p>
+                    <div class="poetry-lines">
+                        <span class="line">Тау жарылды, <span class="highlight">жер сілкінді</span>,</span>
+                        <span class="line">Темір жылан төсек салды.</span>
+                        <span class="line">Түтін бұрқап, <span class="highlight">от жарқылдап</span>,</span>
+                        <span class="line">Түрксіб деген жол жалғанды.</span>
+                        <span class="line"><span class="highlight">Ертең дала</span> — басқаша боп,</span>
+                        <span class="line">Темір үні — жаңа әуен...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Synthesis Section -->
+        <section class="synthesis" id="synthesis">
+            <div class="synthesis-content">
+                <div class="synthesis-icon">
+                    <span>🐝</span>
+                    <span style="color: var(--cold-grey);">◇</span>
+                    <span>🚂</span>
+                </div>
+                
+                <h2 class="synthesis-title">
+                    Екі шығарма — бір қазақ жаны
+                </h2>
+                
+                <p class="synthesis-text">
+                    Бөкейдің "Atau Кері" мен Жансүгіровтің "Түрксібі" — қарама-қарсы 
+                    көрінгенмен, олар қазақ рухының екі қырын көрсетеді. Бірі — 
+                    табиғатпен үйлесім, екіншісі — прогреске деген құштарлық.
+                </p>
+                
+                <p class="synthesis-text">
+                    Бүгінгі күні біз екеуінің арасында тепе-теңдік іздейміз. 
+                    Технология мен табиғат, дәстүр мен жаңалық — бәрі қазақ 
+                    жанының ажырамас бөлігі.
+                </p>
+                
+                <p class="synthesis-quote">
+                    "Дала — біздің бесігіміз, темір жол — біздің қанатымыз."
+                </p>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-left">
+                    © 2025 ДАЛА ЖАНЫ
+                </div>
+                <div class="footer-center">
+                    <a href="#atau" class="footer-link">ATAU КЕРІ</a>
+                    <a href="#turksib" class="footer-link">ТҮРКСІБ</a>
+                    <a href="#synthesis" class="footer-link">СИНТЕЗ</a>
+                </div>
+                <div class="footer-right">
+                    Қазақ әдебиетіне құрметпен
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Wait for DOM to be ready
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // ===== LOADER =====
+            const loader = document.getElementById('loader');
+            
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                    initAnimations();
+                }, 1500);
+            });
+            
+            // ===== CUSTOM CURSOR =====
+            const cursor = document.getElementById('cursor');
+            const cursorDot = document.getElementById('cursor-dot');
+            let mouseX = 0, mouseY = 0;
+            let cursorX = 0, cursorY = 0;
+            let dotX = 0, dotY = 0;
+            
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+            
+            function animateCursor() {
+                const ease = 0.15;
+                const dotEase = 0.25;
+                
+                cursorX += (mouseX - cursorX) * ease;
+                cursorY += (mouseY - cursorY) * ease;
+                
+                dotX += (mouseX - dotX) * dotEase;
+                dotY += (mouseY - dotY) * dotEase;
+                
+                cursor.style.left = cursorX + 'px';
+                cursor.style.top = cursorY + 'px';
+                
+                cursorDot.style.left = dotX + 'px';
+                cursorDot.style.top = dotY + 'px';
+                
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+            
+            // Cursor hover effects
+            const hoverElements = document.querySelectorAll('a, button, .turksib-card, .erik-card');
+            hoverElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+            
+            // Change cursor style based on section
+            const turksibSection = document.querySelector('.turksib');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        cursor.classList.add('industrial');
+                        cursorDot.classList.add('industrial');
+                    } else {
+                        cursor.classList.remove('industrial');
+                        cursorDot.classList.remove('industrial');
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            observer.observe(turksibSection);
+            
+            // ===== SCROLL PROGRESS =====
+            const scrollProgress = document.getElementById('scroll-progress');
+            
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.body.scrollHeight - window.innerHeight;
+                const scrollPercent = (scrollTop / docHeight) * 100;
+                scrollProgress.style.width = scrollPercent + '%';
+            });
+            
+            // ===== SMOOTH SCROLL (Lenis-like) =====
+            class SmoothScroll {
+                constructor() {
+                    this.currentY = 0;
+                    this.targetY = 0;
+                    this.ease = 0.075;
+                    this.isScrolling = false;
+                    
+                    window.addEventListener('scroll', () => {
+                        this.targetY = window.scrollY;
+                    });
+                    
+                    this.animate();
+                }
+                
+                animate() {
+                    this.currentY += (this.targetY - this.currentY) * this.ease;
+                    
+                    if (Math.abs(this.targetY - this.currentY) > 0.5) {
+                        this.isScrolling = true;
+                    } else {
+                        this.isScrolling = false;
+                    }
+                    
+                    requestAnimationFrame(() => this.animate());
+                }
+            }
+            
+            new SmoothScroll();
+            
+            // ===== THREE.JS BACKGROUND =====
+            const canvas = document.getElementById('bg-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            
+            // Create particle system
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorsArray = new Float32Array(particlesCount * 3);
+            
+            for (let i = 0; i < particlesCount * 3; i += 3) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+                posArray[i + 1] = (Math.random() - 0.5) * 10;
+                posArray[i + 2] = (Math.random() - 0.5) * 10;
+                
+                // Gradient colors from honey to steel
+                const t = i / (particlesCount * 3);
+                colorsArray[i] = 0.83 - t * 0.5;     // R
+                colorsArray[i + 1] = 0.63 - t * 0.3;  // G
+                colorsArray[i + 2] = 0.24 + t * 0.3;  // B
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+            
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.02,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            camera.position.z = 3;
+            
+            // Mouse interaction
+            let targetRotationX = 0;
+            let targetRotationY = 0;
+            
+            document.addEventListener('mousemove', (e) => {
+                targetRotationY = (e.clientX / window.innerWidth - 0.5) * 0.5;
+                targetRotationX = (e.clientY / window.innerHeight - 0.5) * 0.5;
+            });
+            
+            // Scroll-based color transition
+            let scrollColorT = 0;
+            
+            window.addEventListener('scroll', () => {
+                scrollColorT = Math.min(window.scrollY / (document.body.scrollHeight - window.innerHeight), 1);
+            });
+            
+            function animateThree() {
+                requestAnimationFrame(animateThree);
+                
+                particlesMesh.rotation.y += (targetRotationY - particlesMesh.rotation.y) * 0.05;
+                particlesMesh.rotation.x += (targetRotationX - particlesMesh.rotation.x) * 0.05;
+                
+                particlesMesh.rotation.z += 0.0005;
+                
+                // Update particle colors based on scroll
+                const colors = particlesGeometry.attributes.color.array;
+                for (let i = 0; i < particlesCount * 3; i += 3) {
+                    const baseT = i / (particlesCount * 3);
+                    const t = Math.min(baseT + scrollColorT * 0.5, 1);
+                    colors[i] = 0.83 - t * 0.55;
+                    colors[i + 1] = 0.63 - t * 0.35;
+                    colors[i + 2] = 0.24 + t * 0.5;
+                }
+                particlesGeometry.attributes.color.needsUpdate = true;
+                
+                renderer.render(scene, camera);
+            }
+            animateThree();
+            
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            
+            // ===== GSAP ANIMATIONS =====
+            gsap.registerPlugin(ScrollTrigger);
+            
+            function initAnimations() {
+                // Hero animations
+                const heroTl = gsap.timeline();
+                
+                heroTl
+                    .to('.hero-subtitle', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' })
+                    .to('.hero-title .char', { 
+                        y: 0, 
+                        duration: 1.2, 
+                        stagger: 0.05, 
+                        ease: 'power4.out' 
+                    }, '-=0.5')
+                    .to('.hero-description', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=0.6')
+                    .to('.hero-divider', { opacity: 1, duration: 0.8, ease: 'power3.out' }, '-=0.4');
+                
+                // Floating elements
+                gsap.to('.bee', {
+                    y: -30,
+                    x: 20,
+                    duration: 3,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                    stagger: 0.5
+                });
+                
+                gsap.to('.gear', {
+                    rotation: 360,
+                    duration: 20,
+                    repeat: -1,
+                    ease: 'none'
+                });
+                
+                // Atau Kere section
+                gsap.from('.atau-content > *', {
+                    scrollTrigger: {
+                        trigger: '.atau-kere',
+                        start: 'top 70%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 1,
+                    stagger: 0.15,
+                    ease: 'power3.out'
+                });
+                
+                // Honeycomb animation
+                gsap.to('.hex', {
+                    scrollTrigger: {
+                        trigger: '.atau-visual',
+                        start: 'top 80%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    scale: 1,
+                    opacity: 0.8,
+                    duration: 0.6,
+                    stagger: {
+                        each: 0.05,
+                        from: 'center'
+                    },
+                    ease: 'back.out(1.7)'
+                });
+                
+                // Animated bee path
+                gsap.to('.animated-bee', {
+                    motionPath: {
+                        path: [
+                            { x: 0, y: 0 },
+                            { x: 100, y: -50 },
+                            { x: 200, y: 20 },
+                            { x: 150, y: 100 },
+                            { x: 50, y: 80 },
+                            { x: 0, y: 0 }
+                        ],
+                        curviness: 2
+                    },
+                    duration: 8,
+                    repeat: -1,
+                    ease: 'none'
+                });
+                
+                // Transition section
+                gsap.from('.transition-text', {
+                    scrollTrigger: {
+                        trigger: '.transition-section',
+                        start: 'top 70%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    y: 30,
+                    opacity: 0,
+                    duration: 1.2,
+                    ease: 'power3.out'
+                });
+                
+                // Turksib section
+                gsap.from('.turksib-header > *', {
+                    scrollTrigger: {
+                        trigger: '.turksib',
+                        start: 'top 60%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    y: 80,
+                    opacity: 0,
+                    duration: 1,
+                    stagger: 0.2,
+                    ease: 'power4.out'
+                });
+                
+                // Turksib cards
+                gsap.from('.turksib-card', {
+                    scrollTrigger: {
+                        trigger: '.turksib-grid',
+                        start: 'top 70%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    y: 60,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.15,
+                    ease: 'power3.out'
+                });
+                
+                // Poetry lines
+                gsap.to('.poetry-lines .line', {
+                    scrollTrigger: {
+                        trigger: '.poetry-section',
+                        start: 'top 70%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    x: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    stagger: 0.12,
+                    ease: 'power3.out'
+                });
+                
+                // Synthesis section
+                gsap.from('.synthesis-content > *', {
+                    scrollTrigger: {
+                        trigger: '.synthesis',
+                        start: 'top 60%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    y: 40,
+                    opacity: 0,
+                    duration: 1,
+                    stagger: 0.2,
+                    ease: 'power3.out'
+                });
+                
+                // Parallax effects
+                gsap.to('.atau-visual', {
+                    scrollTrigger: {
+                        trigger: '.atau-kere',
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: 1
+                    },
+                    y: -100,
+                    ease: 'none'
+                });
+                
+                gsap.to('.rail-track', {
+                    scrollTrigger: {
+                        trigger: '.turksib',
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: 1
+                    },
+                    x: -50,
+                    ease: 'none'
+                });
+            }
+            
+            // Smooth anchor scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        gsap.to(window, {
+                            duration: 1.5,
+                            scrollTo: { y: target, offsetY: 0 },
+                            ease: 'power3.inOut'
+                        });
+                    }
+                });
+            });
+            
+            // Kinetic typography on hover
+            const turkTitle = document.querySelector('.turksib-title');
+            if (turkTitle) {
+                turkTitle.addEventListener('mouseenter', () => {
+                    gsap.to('.turksib-title .letter', {
+                        y: () => Math.random() * 20 - 10,
+                        rotation: () => Math.random() * 10 - 5,
+                        duration: 0.3,
+                        stagger: 0.02,
+                        ease: 'power2.out'
+                    });
+                });
+                
+                turkTitle.addEventListener('mouseleave', () => {
+                    gsap.to('.turksib-title .letter', {
+                        y: 0,
+                        rotation: 0,
+                        duration: 0.5,
+                        stagger: 0.02,
+                        ease: 'elastic.out(1, 0.5)'
+                    });
+                });
+            }
+        });
+    </script>
+    
+    <!-- GSAP ScrollTo Plugin (for smooth anchor scrolling) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+</body>
+</html>
